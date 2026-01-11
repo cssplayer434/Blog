@@ -1,0 +1,426 @@
+{% extends 'core/base.html' %}
+{% block title %}
+{{ post.title }} |
+{% endblock %}
+
+{% block content %}
+<style>
+    .content-body p {
+        margin-bottom: 1.8rem;
+        line-height: 1.9;
+        font-size: 1.25rem;
+    }
+
+    .content-body h2 {
+        font-size: 2.2rem;
+        margin: 3rem 0 1.5rem 0;
+        color: var(--sel-black);
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .content-body h2::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--sel-blue);
+        border-radius: 2px;
+    }
+
+    .content-body h3 {
+        font-size: 1.8rem;
+        margin: 2.5rem 0 1.2rem 0;
+        color: var(--sel-black);
+        font-weight: 600;
+    }
+
+    .content-body blockquote {
+        background: var(--sel-gray);
+        border-left: 5px solid var(--sel-blue);
+        padding: 2rem;
+        margin: 2.5rem 0;
+        font-style: italic;
+        font-size: 1.4rem;
+        color: var(--sel-text);
+        border-radius: 0 12px 12px 0;
+    }
+
+    .content-body a {
+        color: var(--sel-blue);
+        text-decoration: underline;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .content-body a:hover {
+        color: var(--sel-dark-blue);
+        text-decoration: none;
+    }
+
+    /* Drop Cap for first paragraph */
+    .content-body p:first-of-type::first-letter {
+        float: left;
+        font-size: 4.5rem;
+        line-height: 1;
+        font-weight: 900;
+        margin-right: 15px;
+        margin-top: 5px;
+        color: var(--sel-blue);
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .sticky-share-bar {
+        position: sticky;
+        top: 100px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: fit-content;
+    }
+
+    .share-btn {
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: white;
+        transition: var(--transition);
+        font-size: 1.2rem;
+    }
+
+    .share-btn.tw {
+        background: #1DA1F2;
+    }
+
+    .share-btn.fb {
+        background: #4267B2;
+    }
+
+    .share-btn.li {
+        background: #0077b5;
+    }
+
+    .share-btn:hover {
+        transform: scale(1.1);
+        filter: brightness(1.1);
+    }
+
+    /* Table of Contents Styles */
+    .toc-card {
+        position: sticky;
+        top: 100px;
+        margin-bottom: 2rem;
+    }
+
+    .toc-list {
+        list-style: none;
+        margin-left: 0 !important;
+        padding-left: 0;
+    }
+
+    .toc-item {
+        margin-bottom: 12px;
+    }
+
+    .toc-link {
+        color: var(--sel-text);
+        font-size: 0.95rem;
+        transition: var(--transition);
+        display: block;
+        padding: 4px 0;
+        border-left: 2px solid transparent;
+        padding-left: 15px;
+    }
+
+    .toc-link:hover {
+        color: var(--sel-blue);
+        padding-left: 20px;
+    }
+
+    .toc-link.is-active {
+        color: var(--sel-blue);
+        font-weight: 700;
+        border-left-color: var(--sel-blue);
+        padding-left: 20px;
+    }
+
+    .toc-h3 {
+        padding-left: 30px;
+        font-size: 0.85rem;
+    }
+
+    .toc-h3:hover,
+    .toc-h3.is-active {
+        padding-left: 35px;
+    }
+</style>
+
+<div class="progress-container"
+    style="position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: transparent; z-index: 2000;">
+    <div id="progress-bar" style="height: 100%; background: var(--sel-blue); width: 0%;"></div>
+</div>
+<div class="columns is-variable is-8">
+    <!-- Left Share Sidebar (Desktop Only) -->
+    <div class="column is-1 is-hidden-touch">
+        <div class="sticky-share-bar">
+            <a href="#" class="share-btn tw"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="share-btn fb"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="share-btn li"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+    </div>
+
+    <!-- Main Article Content -->
+    <div class="column is-7">
+        <div class="content-card">
+            <div class="content">
+                <!-- Headline First -->
+                <h1 class="title is-1 mb-4" style="line-height: 1.2;">
+                    {{ post.title }}
+                </h1>
+
+                <!-- Metadata -->
+                <div class="is-flex is-align-items-center mb-5 has-text-grey">
+                    <figure class="image is-32x32 mr-2">
+                        <img class="is-rounded" src="https://ui-avatars.com/api/?name=Staff+Editor&background=random"
+                            alt="Avatar">
+                    </figure>
+                    <span class="mr-3"><strong>Staff Editor</strong></span>
+                    <span class="mr-3">|</span>
+                    <span class="mr-3"><i class="far fa-calendar-alt mr-1"></i> {{ post.created_at|date:'F d, Y'
+                        }}</span>
+                    <span><i class="far fa-clock mr-1"></i> {{ post.reading_time }} min read</span>
+                </div>
+
+                <!-- Featured Image -->
+                <figure class="image mb-6">
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}"
+                        style="object-fit: cover; width: 100%; border-radius: 16px; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+                    {% else %}
+                    <img src="https://placehold.co/800x400/0056b3/white?text=Featured+Image" alt="Featured Image"
+                        style="object-fit: cover; width: 100%; border-radius: 16px;">
+                    {% endif %}
+                </figure>
+
+                <!-- Intro / Lead Text -->
+                <p class="subtitle is-4 has-text-weight-medium mb-6"
+                    style="line-height: 1.6; color: var(--sel-text); opacity: 0.9;">
+                    {{ post.intro }}
+                </p>
+
+                <!-- Main Body -->
+                <div class="content-body" style="color: var(--sel-text);">
+                    {% autoescape off %}
+                    {{ post.body|linebreaks }}
+                    {% endautoescape %}
+                </div>
+
+                <!-- Footer Meta -->
+                <div class="mt-6 pt-5 is-flex is-align-items-center" style="border-top: 1px solid var(--sel-border);">
+                    <div>
+                        <small class="is-uppercase has-text-grey-light has-text-weight-bold">Share this article:</small>
+                        <div class="buttons mt-2">
+                            <button class="button is-light"><i class="fab fa-twitter"></i></button>
+                            <button class="button is-light"><i class="fab fa-facebook"></i></button>
+                            <button class="button is-light"><i class="fab fa-linkedin"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Stories Section -->
+        {% if related_posts %}
+        <div class="mb-6">
+            <h3 class="title is-4 mb-5" style="border-left: 5px solid var(--sel-blue); padding-left: 15px;">Related
+                Stories</h3>
+            <div class="columns is-multiline">
+                {% for r_post in related_posts %}
+                <div class="column is-4">
+                    <div class="content-card" style="padding: 15px; height: 100%;">
+                        <a href="{% url 'post_detail' r_post.category.slug r_post.slug %}">
+                            <figure class="image is-3by2 mb-3">
+                                {% if r_post.image %}
+                                <img src="{{ r_post.image.url }}" alt="{{ r_post.title }}"
+                                    style="object-fit: cover; border-radius: 8px;">
+                                {% else %}
+                                <img src="https://placehold.co/400x250/eee/666?text=Related" alt="Related Image"
+                                    style="object-fit: cover; border-radius: 8px;">
+                                {% endif %}
+                            </figure>
+                        </a>
+                        <h4 class="title is-6 mb-2">
+                            <a href="{% url 'post_detail' r_post.category.slug r_post.slug %}" class="has-text-dark">
+                                {{ r_post.title|truncatechars:50 }}
+                            </a>
+                        </h4>
+                        <p class="is-size-7 has-text-grey">{{ r_post.created_at|date:'M d, Y' }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Comments Section -->
+        <div class="content-card mt-5">
+            <h3 class="title is-4">Comments</h3>
+
+            {% for comment in post.comments.all %}
+            <article class="media mb-4" style="border-bottom: 1px solid #f0f0f0; padding-bottom: 1rem;">
+                <div class="media-content">
+                    <div class="content">
+                        <p>
+                            <strong>{{ comment.name }}</strong>
+                            <small class="has-text-grey">{{ comment.created_at|timesince }} ago</small>
+                            <br>
+                            {{ comment.body }}
+                        </p>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <p>No comments yet. Be the first to comment!</p>
+            {% endfor %}
+
+            <hr>
+
+            <h4 class="title is-5">Leave a Comment</h4>
+            <form method="post">
+                {% csrf_token %}
+                <div class="notification is-light">
+                    {{ form.as_p }}
+                </div>
+
+                <div class="field">
+                    <div class="control">
+                        <button class="button is-link">Post Comment</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="column is-4">
+        <!-- Trending Now Widget -->
+        <div class="content-card" style="border-top: 4px solid var(--sel-orange);">
+            <h3 class="title is-5 mb-4"><i class="fas fa-fire mr-2" style="color: var(--sel-orange);"></i> Trending Now
+            </h3>
+            {% for post in trending_posts %}
+            <div class="mb-4 pb-3" style="border-bottom: 1px solid var(--sel-border);">
+                <a href="{% url 'post_detail' post.category.slug post.slug %}"
+                    class="has-text-dark has-text-weight-bold is-size-6">
+                    {{ post.title }}
+                </a>
+                <div class="mt-1">
+                    <span class="is-size-7 has-text-grey">{{ post.created_at|timesince }} ago</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <!-- Table of Contents -->
+        <div class="content-card toc-card is-hidden-touch" id="toc-container" style="display: none;">
+            <h3 class="title is-5 mb-4">Table of Contents</h3>
+            <ul class="toc-list" id="toc-list">
+                <!-- Generated by JS -->
+            </ul>
+        </div>
+
+        <div class="content-card">
+            <h3 class="title is-4 mb-5">Popular Articles</h3>
+            <div class="popular-posts-list">
+                {% for popular_post in popular_posts %}
+                <div class="popular-item mb-4 is-flex is-align-items-start">
+                    <div class="popular-rank mr-4" style="flex-shrink: 0;">
+                        <span style="font-size: 2rem; font-weight: 900; color: var(--sel-border); line-height: 1;">
+                            {{ forloop.counter }}
+                        </span>
+                    </div>
+                    <div class="popular-content">
+                        <p class="is-size-7 has-text-weight-bold is-uppercase has-text-link mb-1">
+                            {% if popular_post.category %}
+                            {{ popular_post.category.title }}
+                            {% endif %}
+                        </p>
+                        <h4 class="title is-6 mb-0">
+                            <a href="{% url 'post_detail' popular_post.category.slug popular_post.slug %}"
+                                class="has-text-dark">
+                                {{ popular_post.title|truncatechars:55 }}
+                            </a>
+                        </h4>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No popular posts.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const contentBody = document.querySelector('.content-body');
+        const tocList = document.getElementById('toc-list');
+        const tocContainer = document.getElementById('toc-container');
+        const headings = contentBody.querySelectorAll('h2, h3, h4');
+
+        if (headings.length > 0) {
+            tocContainer.style.display = 'block';
+
+            const observerOptions = {
+                root: null,
+                rootMargin: '-10% 0px -80% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        document.querySelectorAll('.toc-link').forEach(link => {
+                            link.classList.remove('is-active');
+                        });
+                        const activeLink = document.querySelector(`.toc-link[href="#${entry.target.id}"]`);
+                        if (activeLink) activeLink.classList.add('is-active');
+                    }
+                });
+            }, observerOptions);
+
+            headings.forEach((heading, index) => {
+                // Generate ID if missing
+                if (!heading.id) {
+                    heading.id = 'heading-' + index;
+                }
+
+                const listItem = document.createElement('li');
+                listItem.className = 'toc-item';
+
+                const link = document.createElement('a');
+                link.href = '#' + heading.id;
+                link.textContent = heading.textContent;
+                link.className = 'toc-link';
+                if (heading.tagName === 'H3') {
+                    link.classList.add('toc-h3');
+                }
+
+                listItem.appendChild(link);
+                tocList.appendChild(listItem);
+                observer.observe(heading);
+            });
+        }
+
+        window.onscroll = function () {
+            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            var scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+    });
+</script>
+{% endblock %}

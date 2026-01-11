@@ -1,0 +1,117 @@
+{% extends 'core/base.html' %}
+{% block title %}
+{{ category.title }} |
+{% endblock %}
+
+{% block content %}
+<div class="columns">
+    <!-- Main Content Column -->
+    <div class="column is-8">
+        <div class="mb-5">
+            <h1 class="title is-2 mb-2" style="font-family: 'Roboto', sans-serif;">
+                {{ category.title }}
+            </h1>
+            <p class="subtitle is-6 has-text-grey">
+                Latest updates and analysis on {{ category.title }}
+            </p>
+            <hr style="border-top: 3px solid var(--sel-blue); width: 60px; margin: 10px 0 30px 0;">
+        </div>
+
+        {% for post in category.posts.all %}
+        <div class="content-card mb-4"
+            style="border: none; border-bottom: 1px solid #eee; padding-left: 0; padding-right: 0;">
+            <div class="columns">
+                <div class="column is-4">
+                    <a href="{% url 'post_detail' post.category.slug post.slug %}">
+                        <figure class="image is-3by2">
+                            {% if post.image %}
+                            <img src="{{ post.image.url }}" alt="{{ post.title }}"
+                                style="object-fit: cover; border-radius: 4px;">
+                            {% else %}
+                            <img src="https://placehold.co/600x400/e9ecef/666?text=Search+News" alt="News Image"
+                                style="object-fit: cover; border-radius: 4px;">
+                            {% endif %}
+                        </figure>
+                    </a>
+                </div>
+                <div class="column">
+                    <span class="post-meta is-size-7 has-text-grey uppercase mb-1 d-block">
+                        {{ post.created_at|date:'F d, Y' }}
+                    </span>
+                    <h3 class="title is-4 mb-2" style="font-family: 'Roboto', sans-serif;">
+                        <a href="{% url 'post_detail' post.category.slug post.slug %}" class="has-text-dark hover-blue">
+                            {{ post.title }}
+                        </a>
+                    </h3>
+                    <p class="mb-2 is-size-6 has-text-grey-dark">
+                        {{ post.intro|truncatewords:20 }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="content-card">
+            <p>No articles found in this category.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sidebar Column -->
+    <div class="column is-4">
+        <!-- Trending Now Widget -->
+        <div class="content-card" style="border-top: 4px solid var(--sel-orange);">
+            <h3 class="title is-5 mb-4"><i class="fas fa-fire mr-2" style="color: var(--sel-orange);"></i> Trending Now
+            </h3>
+            {% for post in trending_posts %}
+            <div class="mb-4 pb-3" style="border-bottom: 1px solid var(--sel-border);">
+                <a href="{% url 'post_detail' post.category.slug post.slug %}"
+                    class="has-text-dark has-text-weight-bold is-size-6">
+                    {{ post.title }}
+                </a>
+                <div class="mt-1">
+                    <span class="is-size-7 has-text-grey">{{ post.created_at|timesince }} ago</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="content-card">
+            <h3 class="title is-5 mb-4"
+                style="border-bottom: 3px solid var(--sel-blue); padding-bottom: 5px; display: inline-block;">Popular
+                Articles</h3>
+            <div class="popular-posts-list mt-5">
+                {% for popular_post in popular_posts %}
+                <div class="popular-item mb-5"
+                    style="display: flex; gap: 15px; border-bottom: 1px solid #f9f9f9; padding-bottom: 15px;">
+                    <div class="popular-rank">
+                        <span style="font-size: 1.8rem; font-weight: 900; color: #eee;">
+                            {{ forloop.counter }}
+                        </span>
+                    </div>
+                    <div class="popular-thumb">
+                        {% if popular_post.image %}
+                        <img src="{{ popular_post.image.url }}" alt="{{ popular_post.title }}"
+                            style="width: 80px; height: 60px; object-fit: cover;">
+                        {% endif %}
+                    </div>
+                    <div class="popular-content">
+                        <p class="is-size-7 has-text-link">
+                            {% if popular_post.category %}
+                            {{ popular_post.category.title }}
+                            {% endif %}
+                        </p>
+                        <h4 class="title is-6">
+                            <a href="{% url 'post_detail' popular_post.category.slug popular_post.slug %}">
+                                {{ popular_post.title|truncatechars:50 }}
+                            </a>
+                        </h4>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No popular posts.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

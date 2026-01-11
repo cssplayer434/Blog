@@ -1,0 +1,179 @@
+{% extends 'core/base.html' %}
+{% block title %} Home | {% endblock %}
+
+{% block content %}
+<div class="columns">
+    <!-- Main Content Column -->
+    <div class="column is-8">
+        {% for post in posts %}
+        {% if forloop.first %}
+        <!-- Hero Article (First Post) -->
+        <div class="content-card hero-card">
+            <div class="hero-image-container">
+                <a href="{% url 'post_detail' post.category.slug post.slug %}">
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}"
+                        style="object-fit: cover; height: 100%; width: 100%;">
+                    {% else %}
+                    <img src="https://placehold.co/800x400/0056b3/white?text=Featured+Story" alt="Featured Image"
+                        style="object-fit: cover; height: 100%; width: 100%;">
+                    {% endif %}
+                </a>
+                <div class="hero-overlay">
+                    <span class="tag is-orange mb-3"
+                        style="background-color: var(--sel-orange); color: white;">FEATURED</span>
+                    <h1 class="title is-1 mb-3">
+                        <a href="{% url 'post_detail' post.category.slug post.slug %}">{{ post.title }}</a>
+                    </h1>
+                    <div class="is-flex is-align-items-center">
+                        <span class="icon mr-2"><i class="far fa-calendar"></i></span>
+                        <span class="is-size-7">{{ post.created_at|date:'M d, Y' }}</span>
+                        <span class="mx-3">•</span>
+                        <span class="is-size-7"><i class="far fa-clock mr-1"></i> {{ post.reading_time }} min
+                            read</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-6">
+            <h2 class="title is-4 mb-5" style="border-left: 5px solid var(--sel-blue); padding-left: 15px;">Latest
+                Insights</h2>
+        </div>
+        {% else %}
+        <!-- Standard Feed (Subsequent Posts) -->
+        <div class="content-card">
+            <div class="columns is-vcentered">
+                <div class="column is-4">
+                    <a href="{% url 'post_detail' post.category.slug post.slug %}">
+                        <figure class="image is-3by2">
+                            {% if post.image %}
+                            <img src="{{ post.image.url }}" alt="{{ post.title }}"
+                                style="object-fit: cover; border-radius: 12px;">
+                            {% else %}
+                            <img src="https://placehold.co/600x400/e9ecef/666?text=Search+News" alt="News Image"
+                                style="object-fit: cover; border-radius: 12px;">
+                            {% endif %}
+                        </figure>
+                    </a>
+                </div>
+                <div class="column">
+                    <div class="mb-2">
+                        {% if post.category %}
+                        <span class="tag is-link is-light is-rounded">{{ post.category.title }}</span>
+                        {% endif %}
+                        <span class="is-size-7 has-text-grey ml-2">{{ post.created_at|date:'M d, Y' }}</span>
+                    </div>
+                    <h3 class="title is-4 mb-3">
+                        <a href="{% url 'post_detail' post.category.slug post.slug %}" class="has-text-dark hover-blue">
+                            {{ post.title }}
+                        </a>
+                    </h3>
+                    <p class="mb-4 is-size-6 has-text-grey">
+                        {{ post.intro|truncatewords:25 }}
+                    </p>
+                    <div class="is-flex is-align-items-center">
+                        <span class="is-size-7 has-text-weight-semibold">{{ post.reading_time }} min read</span>
+                        <a href="{% url 'post_detail' post.category.slug post.slug %}"
+                            class="ml-auto has-text-link has-text-weight-bold">Read More <i
+                                class="fas fa-arrow-right ml-1"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% empty %}
+        <div class="content-card">
+            <h2>No posts found.</h2>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Sidebar Column -->
+    <div class="column is-4">
+        <!-- Trending Now Widget -->
+        <div class="content-card" style="border-top: 4px solid var(--sel-orange);">
+            <h3 class="title is-5 mb-4"><i class="fas fa-fire mr-2" style="color: var(--sel-orange);"></i> Trending Now
+            </h3>
+            {% for post in trending_posts %}
+            <div class="mb-4 pb-3" style="border-bottom: 1px solid var(--sel-border);">
+                <a href="{% url 'post_detail' post.category.slug post.slug %}"
+                    class="has-text-dark has-text-weight-bold is-size-6">
+                    {{ post.title }}
+                </a>
+                <div class="mt-1">
+                    <span class="is-size-7 has-text-grey">{{ post.created_at|timesince }} ago</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Sidebar Image Widget -->
+        <div class="content-card has-text-centered">
+            <p class="heading">Upcoming Webinar</p>
+            <figure class="image is-3by2 mb-3">
+                <img src="https://placehold.co/600x400/212529/FFF?text=SMX+Advanced+2024" alt="Webinar Ad">
+            </figure>
+            <h4 class="title is-6">Mastering GA4 for SEO</h4>
+            <button class="button is-small is-fullwidth is-danger">Register Now</button>
+        </div>
+
+        <div class="content-card">
+            <h3 class="title is-5 mb-4">Trending Topics</h3>
+            <div class="tags">
+                <a href="#" class="tag is-link is-light is-medium">#SEO</a>
+                <a href="#" class="tag is-link is-light is-medium">#Google</a>
+                <a href="#" class="tag is-link is-light is-medium">#AI</a>
+                <a href="#" class="tag is-link is-light is-medium">#Marketing</a>
+                <a href="#" class="tag is-link is-light is-medium">#PPC</a>
+                <a href="#" class="tag is-link is-light is-medium">#Content</a>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h3 class="title is-5">Newsletter</h3>
+            <p class="mb-3">Get the latest search news delivered to your inbox daily.</p>
+            <div class="field">
+                <div class="control has-icons-left">
+                    <input class="input" type="email" placeholder="Email address">
+                    <span class="icon is-small is-left">
+                        <i class="fas fa-envelope"></i>
+                    </span>
+                </div>
+            </div>
+            <button class="button is-fullwidth"
+                style="background-color: var(--sel-orange); color: white;">Subscribe</button>
+        </div>
+
+        <div class="content-card">
+            <h3 class="title is-5 mb-5">Popular Articles</h3>
+            <div class="popular-posts-list">
+                {% for popular_post in popular_posts %}
+                <div class="popular-item mb-4 is-flex is-align-items-start">
+                    <div class="popular-rank mr-4" style="flex-shrink: 0;">
+                        <span style="font-size: 2rem; font-weight: 900; color: var(--sel-border); line-height: 1;">
+                            {{ forloop.counter }}
+                        </span>
+                    </div>
+                    <div class="popular-content">
+                        <p class="is-size-7 has-text-weight-bold is-uppercase has-text-link mb-1">
+                            {% if popular_post.category %}
+                            {{ popular_post.category.title }}
+                            {% endif %}
+                        </p>
+                        <h4 class="title is-6 mb-0">
+                            <a href="{% url 'post_detail' popular_post.category.slug popular_post.slug %}"
+                                class="has-text-dark">
+                                {{ popular_post.title|truncatechars:55 }}
+                            </a>
+                        </h4>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No popular posts.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
